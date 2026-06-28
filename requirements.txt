@@ -1,0 +1,10 @@
+audioio==2.8.1
+audioplayer==0.6
+cffi==2.0.0
+gobject==0.1.0
+numpy==2.4.6
+pycparser==3.0
+scipy==1.17.0
+sounddevice==0.5.5
+soundfile==0.14.0
+typing_extensions==4.15.0
