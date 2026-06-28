@@ -51,8 +51,12 @@ class PauseableAudio:
 
 # Main loop:
 running = True
+cameFromSkip = False
 while running:
-    message = input("Klar til næste handling\n")# Hint: https://en.wikibooks.org/wiki/Non-Programmer%27s_Tutorial_for_Python_3/Who_Goes_There%3F
+    if not cameFromSkip:
+        message = input("Klar til næste handling\n")# Hint: https://en.wikibooks.org/wiki/Non-Programmer%27s_Tutorial_for_Python_3/Who_Goes_There%3F
+    
+    cameFromSkip = False
 
     if message == "exit":
         print("Lukker applikation")
@@ -78,7 +82,6 @@ while running:
         print("Alle sange:")
         print(response.decode())
     else: 
-
         # Tjek om serveren har sendt en fejlbesked:
         try:
             # Hint: Her mangler en if-sætning...
@@ -107,7 +110,7 @@ while running:
         audio.play()
 
         while True:
-            command = input("pause/resume/stop\n")
+            command = input("pause/resume/stop/skip\n")
 
             if command == "pause":
                 audio.pause()
@@ -116,8 +119,26 @@ while running:
             elif command == "stop":
                 audio.stop()
                 break
+            elif command == "skip":
+                audio.stop()
 
+                client_socket.close()
 
+                # Ask server for song list using a new connection
+                client_socket = socket(AF_INET, SOCK_STREAM)
+                client_socket.connect((server_name, server_port))
+                client_socket.sendall("list_songs".encode("utf-8"))
+
+                response = client_socket.recv(2048)
+                songs = response.decode().splitlines()
+
+                songs = [song for song in songs if song != message]
+
+                if songs:
+                    message = songs[0]
+                    cameFromSkip = True
+
+                break
 
     # Luk forbindelsen:
     client_socket.close()
